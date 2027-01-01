@@ -8,4 +8,16 @@
     height: 100%;
     -webkit-tap-highlight-color: transparent;
   }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  html.dark input:-webkit-autofill,
+  html.dark input:-webkit-autofill:hover,
+  html.dark input:-webkit-autofill:focus {
+    -webkit-text-fill-color: #ffffff;
+    box-shadow: 0 0 0 1000px #1e293b inset;
+    transition: background-color 9999s ease-in-out 0s;
+  }
 }
