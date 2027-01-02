@@ -1,7 +1,7 @@
 export type Priority = "low" | "medium" | "high";
 export type Recurrence = "none" | "daily" | "weekly" | "monthly";
 export type TimeOfDay = "morning" | "afternoon" | "evening" | "anytime";
-export type AppTab = "today" | "tasks" | "reminders" | "habits";
+export type AppTab = "today" | "calendar" | "tasks" | "reminders" | "habits";
 
 export interface Task {
   id: string;

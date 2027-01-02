@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import {
   Bell,
+  CalendarDays,
   CheckSquare,
   Cloud,
   CloudOff,
@@ -21,6 +22,7 @@ import { useAppData } from "@/hooks/useAppData";
 import { useNotifications } from "@/hooks/useNotifications";
 import { AuthScreen } from "./AuthScreen";
 import { TodayDashboard } from "./TodayDashboard";
+import { CalendarView } from "./CalendarView";
 import { TasksView } from "./TasksView";
 import { RemindersView } from "./RemindersView";
 import { HabitsView } from "./HabitsView";
@@ -30,6 +32,7 @@ import { SettingsModal } from "./SettingsModal";
 
 const NAV_ITEMS: { id: AppTab; label: string; icon: typeof LayoutDashboard }[] = [
   { id: "today", label: "Today", icon: LayoutDashboard },
+  { id: "calendar", label: "Calendar", icon: CalendarDays },
   { id: "tasks", label: "Tasks", icon: CheckSquare },
   { id: "reminders", label: "Reminders", icon: Bell },
   { id: "habits", label: "Habits", icon: Flame },
@@ -51,6 +54,7 @@ export function AppShell() {
 
   const [addOpen, setAddOpen] = useState(false);
   const [addMode, setAddMode] = useState<"task" | "reminder" | "habit">("task");
+  const [addDate, setAddDate] = useState<string | undefined>(undefined);
 
   const [settingsOpen, setSettingsOpen] = useState(false);
 
@@ -89,8 +93,9 @@ export function AppShell() {
     setVoiceOpen(true);
   };
 
-  const openAdd = (mode: "task" | "reminder" | "habit") => {
+  const openAdd = (mode: "task" | "reminder" | "habit", dateKey?: string) => {
     setAddMode(mode);
+    setAddDate(dateKey);
     setAddOpen(true);
   };
 
@@ -308,6 +313,20 @@ export function AppShell() {
             />
           )}
 
+          {activeTab === "calendar" && (
+            <CalendarView
+              tasks={data.tasks}
+              habits={data.habits}
+              habitLogs={data.habitLogs}
+              onToggleTask={data.toggleTask}
+              onDeleteTask={data.deleteTask}
+              onToggleHabit={data.toggleHabitForDate}
+              onIncrementHabit={data.incrementHabit}
+              onDeleteHabit={data.deleteHabit}
+              onOpenAddForDate={(mode, dateKey) => openAdd(mode, dateKey)}
+            />
+          )}
+
           {activeTab === "tasks" && (
             <TasksView
               tasks={data.tasks}
@@ -389,6 +408,7 @@ export function AppShell() {
       <AddItemModal
         isOpen={addOpen}
         initialMode={addMode}
+        initialDate={addDate}
         onClose={() => setAddOpen(false)}
         onAddTask={data.addTask}
         onAddHabit={data.addHabit}

@@ -20,6 +20,7 @@ import {
 interface AddItemModalProps {
   isOpen: boolean;
   initialMode: "task" | "reminder" | "habit";
+  initialDate?: string;
   onClose: () => void;
   onAddTask: (input: NewTaskInput) => Promise<unknown>;
   onAddHabit: (input: NewHabitInput) => Promise<unknown>;
@@ -28,6 +29,7 @@ interface AddItemModalProps {
 export function AddItemModal({
   isOpen,
   initialMode,
+  initialDate,
   onClose,
   onAddTask,
   onAddHabit,
@@ -65,10 +67,11 @@ export function AddItemModal({
     setSaving(false);
     setMode(initialMode === "habit" ? "habit" : "task");
     setIsReminder(initialMode === "reminder");
+    setDueDate(initialDate || toLocalDateKey());
     if (initialMode === "reminder") {
       setDueTime((prev) => prev || "18:00");
     }
-  }, [isOpen, initialMode]);
+  }, [isOpen, initialMode, initialDate]);
 
   if (!isOpen) return null;
 

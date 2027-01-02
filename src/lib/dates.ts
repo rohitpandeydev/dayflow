@@ -95,3 +95,50 @@ export function getNextRecurrenceDate(
   if (recurrence === "monthly") base.setMonth(base.getMonth() + 1);
   return toLocalDateKey(base);
 }
+
+export interface CalendarCell {
+  dateKey: string;
+  dayNumber: number;
+  inCurrentMonth: boolean;
+}
+
+export function getMonthCalendarGrid(year: number, monthIndex: number): CalendarCell[] {
+  const firstOfMonth = new Date(year, monthIndex, 1);
+  const startDayOfWeek = firstOfMonth.getDay(); // 0=Sun..6=Sat
+  const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+  const totalCells = Math.ceil((startDayOfWeek + daysInMonth) / 7) * 7;
+
+  const cells: CalendarCell[] = [];
+  for (let i = 0; i < totalCells; i++) {
+    const dt = new Date(year, monthIndex, 1 - startDayOfWeek + i);
+    cells.push({
+      dateKey: toLocalDateKey(dt),
+      dayNumber: dt.getDate(),
+      inCurrentMonth: dt.getMonth() === monthIndex,
+    });
+  }
+  return cells;
+}
+
+export function getWeekCalendarGrid(anchorDateKey: string): CalendarCell[] {
+  const anchor = parseLocalDateKey(anchorDateKey);
+  const startOfWeek = new Date(
+    anchor.getFullYear(),
+    anchor.getMonth(),
+    anchor.getDate() - anchor.getDay()
+  );
+  const cells: CalendarCell[] = [];
+  for (let i = 0; i < 7; i++) {
+    const dt = new Date(
+      startOfWeek.getFullYear(),
+      startOfWeek.getMonth(),
+      startOfWeek.getDate() + i
+    );
+    cells.push({
+      dateKey: toLocalDateKey(dt),
+      dayNumber: dt.getDate(),
+      inCurrentMonth: dt.getMonth() === anchor.getMonth(),
+    });
+  }
+  return cells;
+}
