@@ -26,6 +26,17 @@ export type SyncStatus = "local" | "syncing" | "synced" | "error";
 
 const DEMO_MODE_KEY = "dayflow_prefer_local_demo";
 
+function generateId(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    const v = c === "x" ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
+}
+
 export function useAppData() {
   const supabaseReady = isSupabaseConfigured();
   const supabase = useMemo(() => createClient(), []);
@@ -424,7 +435,7 @@ export function useAppData() {
         (isReminder ? combineDateAndTimeToISO(dueDate || toLocalDateKey(), dueTime) : null);
 
       const newTask: Task = {
-        id: crypto.randomUUID(),
+        id: generateId(),
         user_id: user.id,
         title: input.title.trim(),
         notes: input.notes?.trim() || "",
@@ -468,6 +479,8 @@ export function useAppData() {
           console.warn("Add task error:", error.message);
           setSyncStatus("error");
           setSyncError(error.message);
+          setTasks((prev) => prev.filter((t) => t.id !== newTask.id));
+          throw new Error(error.message);
         } else if (data) {
           setTasks((prev) =>
             prev.map((t) => (t.id === newTask.id ? (data as Task) : t))
@@ -570,7 +583,7 @@ export function useAppData() {
       if (!user) return null;
       const now = new Date().toISOString();
       const newHabit: Habit = {
-        id: crypto.randomUUID(),
+        id: generateId(),
         user_id: user.id,
         name: input.name.trim(),
         description: input.description?.trim() || "",
@@ -610,8 +623,12 @@ export function useAppData() {
           .single();
 
         if (error) {
+          console.warn("Add habit error:", error.message);
           setSyncStatus("error");
           setSyncError(error.message);
+          // Revert optimistic habit if cloud save failed
+          setHabits((prev) => prev.filter((h) => h.id !== newHabit.id));
+          throw new Error(error.message);
         } else if (data) {
           setHabits((prev) =>
             prev.map((h) => (h.id === newHabit.id ? (data as Habit) : h))
@@ -670,7 +687,7 @@ export function useAppData() {
         }
         return [
           {
-            id: crypto.randomUUID(),
+            id: generateId(),
             user_id: user.id,
             habit_id: habitId,
             log_date: dateKey,
